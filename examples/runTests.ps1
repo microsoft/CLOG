@@ -9,6 +9,27 @@ cmake ..
 cmake --build .
 
 if ($IsLinux) {
+    # Verify that CMake regenerates missing LTTng headers on an incremental build.
+    $headers = @(
+        "../bld/clog/CLOGSAMPLE_LIB/simple.cpp.clog.h.lttng.h",
+        "../bld/clog/CLOGSAMPLE_DYNLIB/simple.cpp.clog.h.lttng.h"
+    )
+    foreach ($header in $headers) {
+        Remove-Item $header -ErrorAction Stop
+    }
+
+    cmake --build .
+    if (!$?) {
+        Write-Host "LTTng header regeneration build failed"
+        Exit -10
+    }
+    foreach ($header in $headers) {
+        if (!(Test-Path $header)) {
+            Write-Host "LTTng header was not regenerated: $header"
+            Exit -10
+        }
+    }
+
     rm -r -f ./log
     mkdir log
     mkdir log/lttng
