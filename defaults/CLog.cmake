@@ -36,8 +36,14 @@ function(CLOG_GENERATE_TARGET)
             set(ARG_CLOG_DYNAMIC_TRACEPOINT "--dynamicTracepointProvider")
         endif()
 
+        set(ARG_CLOG_OUTPUTS ${ARG_CLOG_FILE} ${ARG_CLOG_C_FILE})
+        # The Linux LTTng profile emits an additional tracepoint header.
+        if ("${CMAKE_CLOG_CONFIG_PROFILE}" STREQUAL "linux")
+            list(APPEND ARG_CLOG_OUTPUTS "${ARG_CLOG_FILE}.lttng.h")
+        endif()
+
         add_custom_command(
-            OUTPUT ${ARG_CLOG_FILE} ${ARG_CLOG_C_FILE}
+            OUTPUT ${ARG_CLOG_OUTPUTS}
             DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${arg}
             DEPENDS ${CMAKE_CLOG_CONFIG_FILE}
             DEPENDS ${CMAKE_CLOG_EXTRA_DEPENDENCIES}
